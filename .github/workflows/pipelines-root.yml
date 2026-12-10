@@ -761,6 +761,9 @@ jobs:
       - name: Install Mise
         id: mise-toml
         uses: jdx/mise-action@8418fedb1110381a0d3ba51a7a415d7c1b884550 # v5.2.2
+        env:
+          # Generated venv symlinks break Pipelines' isolated hook workspace copy.
+          MISE_PYTHON_UV_VENV_AUTO: "source"
         with:
           install: true
           cache: true
@@ -777,6 +780,7 @@ jobs:
         id: hooks_after
         uses: ./pipelines-actions/.github/actions/pipelines-hooks-after
         env:
+          MISE_PYTHON_UV_VENV_AUTO: "source"
           INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
         with:
           GH_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json).customer_org_read }}
