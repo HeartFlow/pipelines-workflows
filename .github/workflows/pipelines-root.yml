@@ -76,6 +76,9 @@ on:
         required: false
       PIPELINES_PLAN_ENCRYPTION_KEY:
         required: false
+      INFRACOST_API_KEY:
+        description: "Optional API key for the native Infracost after hook"
+        required: false
 
 env:
   PIPELINES_CLI_VERSION: ${{ inputs.pipelines_cli_version }}
@@ -758,6 +761,9 @@ jobs:
       - name: Install Mise
         id: mise-toml
         uses: jdx/mise-action@8418fedb1110381a0d3ba51a7a415d7c1b884550 # v5.2.2
+        env:
+          # Generated venv symlinks break Pipelines' isolated hook workspace copy.
+          MISE_PYTHON_UV_VENV_AUTO: "source"
         with:
           install: true
           cache: true
@@ -773,6 +779,9 @@ jobs:
       - name: Pipelines After Hooks
         id: hooks_after
         uses: ./pipelines-actions/.github/actions/pipelines-hooks-after
+        env:
+          MISE_PYTHON_UV_VENV_AUTO: "source"
+          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
         with:
           GH_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json).customer_org_read }}
           GH_ARTIFACT_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json).customer_org_read }}
