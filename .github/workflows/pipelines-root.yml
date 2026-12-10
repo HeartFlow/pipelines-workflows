@@ -76,6 +76,9 @@ on:
         required: false
       PIPELINES_PLAN_ENCRYPTION_KEY:
         required: false
+      INFRACOST_API_KEY:
+        description: "Optional API key for the native Infracost after hook"
+        required: false
 
 env:
   PIPELINES_CLI_VERSION: ${{ inputs.pipelines_cli_version }}
@@ -773,6 +776,8 @@ jobs:
       - name: Pipelines After Hooks
         id: hooks_after
         uses: ./pipelines-actions/.github/actions/pipelines-hooks-after
+        env:
+          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
         with:
           GH_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json).customer_org_read }}
           GH_ARTIFACT_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json).customer_org_read }}
